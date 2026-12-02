@@ -1,0 +1,107 @@
+// Peer Review Time Slot Management — Neon Serverless PostgreSQL
+//
+// DATABASE_URL: Neon *pooled* connection string (runtime, PgBouncer).
+// DIRECT_URL:   Neon *direct* connection string (Prisma Migrate).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  MEMBER
+  ADMIN
+}
+
+enum AttendanceStatus {
+  BOOKED // RSVP'd, not yet verified
+  ATTENDED // verified by host/admin
+  NO_SHOW // verified absent
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(MEMBER)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  hostedReviews   Review[]     @relation("ReviewHost")
+  attendances     Attendance[] @relation("AttendanceUser")
+  checkIns        Attendance[] @relation("AttendanceCheckedInBy")
+  minutesAuthored Review[]     @relation("MinutesAuthor")
+}
+
+/// One hosted peer review. Each weekday holds at most one review (`date` is unique),
+/// and each member hosts at most one review per month (`hostId` + `monthKey`).
+model Review {
+  id           String   @id @default(cuid())
+  /// Calendar date of the session in Africa/Lagos (stored as a plain DATE).
+  date         DateTime @unique @db.Date
+  /// "YYYY-MM" of `date`, denormalised for per-month queries and constraints.
+  monthKey     String   @db.Char(7)
+  hostId       String
+  projectTitle String   @db.VarChar(140)
+  focus        String   @db.VarChar(500)
+  pptUrl       String?  @db.VarChar(2048)
+  /// Per-session cap override. Null means the admin default from Settings.
+  attendeeCap  Int?
+
+  minutes            String?   @db.Text
+  minutesUpdatedAt   DateTime?
+  minutesUpdatedById String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  host             User         @relation("ReviewHost", fields: [hostId], references: [id], onDelete: Restrict)
+  minutesUpdatedBy User?        @relation("MinutesAuthor", fields: [minutesUpdatedById], references: [id], onDelete: SetNull)
+  attendances      Attendance[]
+
+  @@unique([hostId, monthKey])
+  @@index([monthKey])
+}
+
+model Attendance {
+  id            String           @id @default(cuid())
+  reviewId      String
+  userId        String
+  status        AttendanceStatus @default(BOOKED)
+  createdAt     DateTime         @default(now())
+  checkedInAt   DateTime?
+  checkedInById String?
+
+  review      Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user        User   @relation("AttendanceUser", fields: [userId], references: [id], onDelete: Cascade)
+  checkedInBy User?  @relation("AttendanceCheckedInBy", fields: [checkedInById], references: [id], onDelete: SetNull)
+
+  @@unique([reviewId, userId])
+  @@index([userId])
+}
+
+/// Singleton row (id = "global") holding admin-configurable settings.
+model Settings {
+  id            String   @id @default("global")
+  meetingLink   String?  @db.VarChar(2048)
+  attendeeCap   Int      @default(8)
+  /// Lets members RSVP to sessions after the monthly lock (until the session starts).
+  allowLateRsvp Boolean  @default(false)
+  updatedAt     DateTime @updatedAt
+}
+
+/// Admin override: re-opens host-slot selection and sign-ups for a locked month
+/// until `unlockedUntil`.
+model MonthOverride {
+  monthKey      String   @id @db.Char(7)
+  unlockedUntil DateTime
+  createdById   String
+  createdAt     DateTime @default(now())
+}

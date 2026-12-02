@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/* Neutral, high-density palette. Semantic tokens swap for dark mode. */
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --surface-3: #e9e9ec;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --fg: #18181b;
+  --muted: #52525b;
+  --faint: #a1a1aa;
+  --accent: #18181b;
+  --accent-fg: #fafafa;
+  --ring: #a1a1aa;
+}
+
+/*
+ * Theme: an inline script in <head> sets html[data-theme] to "light" or "dark"
+ * before first paint, from the saved choice (light / dark / system).
+ * Without JS, the media query below still follows the OS setting.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root[data-theme="dark"] {
+  --bg: #0c0c0e;
+  --surface: #131316;
+  --surface-2: #1a1a1e;
+  --surface-3: #232328;
+  --border: #26262b;
+  --border-strong: #34343a;
+  --fg: #ededef;
+  --muted: #a1a1aa;
+  --faint: #63636b;
+  --accent: #ededef;
+  --accent-fg: #131316;
+  --ring: #52525b;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0c0c0e;
+    --surface: #131316;
+    --surface-2: #1a1a1e;
+    --surface-3: #232328;
+    --border: #26262b;
+    --border-strong: #34343a;
+    --fg: #ededef;
+    --muted: #a1a1aa;
+    --faint: #63636b;
+    --accent: #ededef;
+    --accent-fg: #131316;
+    --ring: #52525b;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-feature-settings: "cv11", "ss01";
+}
+
+* {
+  border-color: var(--border);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--fg) 18%, transparent);
+}
+
+/* Markdown rendering for meeting minutes */
+.prose-minutes {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--fg);
+}
+.prose-minutes > * + * { margin-top: 0.6em; }
+.prose-minutes h1, .prose-minutes h2, .prose-minutes h3 { font-weight: 600; line-height: 1.3; margin-top: 1.1em; }
+.prose-minutes h1 { font-size: 1.15em; }
+.prose-minutes h2 { font-size: 1.05em; }
+.prose-minutes h3 { font-size: 1em; color: var(--muted); }
+.prose-minutes ul { list-style: disc; padding-left: 1.25em; }
+.prose-minutes ol { list-style: decimal; padding-left: 1.25em; }
+.prose-minutes li + li { margin-top: 0.2em; }
+.prose-minutes li > input[type="checkbox"] { margin-right: 0.4em; translate: 0 1px; }
+.prose-minutes ul:has(> li > input[type="checkbox"]) { list-style: none; padding-left: 0.2em; }
+.prose-minutes a { text-decoration: underline; text-underline-offset: 2px; }
+.prose-minutes code { font-family: var(--font-mono); font-size: 0.88em; background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 0 0.3em; }
+.prose-minutes pre { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 0.75em; overflow-x: auto; }
+.prose-minutes pre code { border: 0; padding: 0; background: none; }
+.prose-minutes blockquote { border-left: 2px solid var(--border-strong); padding-left: 0.8em; color: var(--muted); }
+.prose-minutes table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.prose-minutes th, .prose-minutes td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; }
+.prose-minutes hr { border: 0; border-top: 1px solid var(--border); }
