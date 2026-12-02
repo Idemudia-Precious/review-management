@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_PROJECTS } from "@/lib/projects";
 
 const optionalUrl = z
   .string()
@@ -11,10 +12,20 @@ const optionalUrl = z
       .nullable(),
   );
 
+/** Blank rows are ignored; at least one project title is required. */
+const projectsSchema = z
+  .array(z.string().trim())
+  .transform((list) => list.filter(Boolean))
+  .pipe(
+    z
+      .array(z.string().min(3, "Each project title needs at least 3 characters").max(140, "Project titles are limited to 140 characters"))
+      .min(1, "Add at least one project")
+      .max(MAX_PROJECTS, `You can add up to ${MAX_PROJECTS} projects`),
+  );
+
 export const hostSlotSchema = z.object({
   dateKey: z.string(),
-  projectTitle: z.string().trim().min(3, "Project title is too short").max(140),
-  focus: z.string().trim().min(10, "Describe the review focus in a sentence or two").max(500),
+  projects: projectsSchema,
   pptUrl: optionalUrl,
 });
 

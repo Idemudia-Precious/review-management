@@ -14,9 +14,8 @@ export async function loadReviewInvite(reviewId: string): Promise<InviteInput | 
   return {
     reviewId: review.id,
     dateKey: dateKeyFromDbDate(review.date),
-    projectTitle: review.projectTitle,
+    projects: review.projects,
     hostName: review.host.name,
-    focus: review.focus,
     pptUrl: review.pptUrl,
     meetingLink: settings.meetingLink,
     updatedAt: review.updatedAt,

@@ -43,17 +43,17 @@ model User {
 /// One hosted peer review. Each weekday holds at most one review (`date` is unique),
 /// and each member hosts at most one review per month (`hostId` + `monthKey`).
 model Review {
-  id           String   @id @default(cuid())
+  id          String   @id @default(cuid())
   /// Calendar date of the session in Africa/Lagos (stored as a plain DATE).
-  date         DateTime @unique @db.Date
+  date        DateTime @unique @db.Date
   /// "YYYY-MM" of `date`, denormalised for per-month queries and constraints.
-  monthKey     String   @db.Char(7)
-  hostId       String
-  projectTitle String   @db.VarChar(140)
-  focus        String   @db.VarChar(500)
-  pptUrl       String?  @db.VarChar(2048)
+  monthKey    String   @db.Char(7)
+  hostId      String
+  /// Project titles presented in this session (1–5, each up to 140 chars; checked in the app).
+  projects    String[]
+  pptUrl      String?  @db.VarChar(2048)
   /// Per-session cap override. Null means the admin default from Settings.
-  attendeeCap  Int?
+  attendeeCap Int?
 
   minutes            String?   @db.Text
   minutesUpdatedAt   DateTime?

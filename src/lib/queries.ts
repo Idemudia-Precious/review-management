@@ -8,8 +8,7 @@ import { dateKeyFromDbDate, sessionStart, type DateKey, type MonthKey } from "@/
 export type CalendarReview = {
   id: string;
   dateKey: DateKey;
-  projectTitle: string;
-  focus: string;
+  projects: string[];
   pptUrl: string | null;
   host: { id: string; name: string };
   cap: number;
@@ -28,8 +27,7 @@ export async function getMonthReviews(monthKey: MonthKey, userId: string, now = 
       select: {
         id: true,
         date: true,
-        projectTitle: true,
-        focus: true,
+        projects: true,
         pptUrl: true,
         attendeeCap: true,
         minutes: true,
@@ -46,8 +44,7 @@ export async function getMonthReviews(monthKey: MonthKey, userId: string, now = 
     return {
       id: r.id,
       dateKey,
-      projectTitle: r.projectTitle,
-      focus: r.focus,
+      projects: r.projects,
       pptUrl: r.pptUrl,
       host: r.host,
       cap: effectiveCap(r, settings),
@@ -71,9 +68,9 @@ export async function getUserQuota(monthKey: MonthKey, userId: string): Promise<
 export async function getUserHostSlot(monthKey: MonthKey, userId: string) {
   const review = await db.review.findUnique({
     where: { hostId_monthKey: { hostId: userId, monthKey } },
-    select: { id: true, date: true, projectTitle: true },
+    select: { id: true, date: true, projects: true },
   });
-  return review ? { id: review.id, dateKey: dateKeyFromDbDate(review.date), projectTitle: review.projectTitle } : null;
+  return review ? { id: review.id, dateKey: dateKeyFromDbDate(review.date), projects: review.projects } : null;
 }
 
 export type TeamRow = {
@@ -83,7 +80,7 @@ export type TeamRow = {
   role: Role;
   hostDateKey: DateKey | null;
   hostReviewId: string | null;
-  projectTitle: string | null;
+  projects: string[] | null;
   quota: Quota;
 };
 
@@ -92,7 +89,7 @@ export async function getTeamStats(monthKey: MonthKey): Promise<{ rows: TeamRow[
     db.user.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { id: true, name: true, email: true, role: true } }),
     db.review.findMany({
       where: { monthKey },
-      select: { id: true, date: true, hostId: true, projectTitle: true, attendances: { select: { userId: true, status: true } } },
+      select: { id: true, date: true, hostId: true, projects: true, attendances: { select: { userId: true, status: true } } },
     }),
   ]);
 
@@ -116,7 +113,7 @@ export async function getTeamStats(monthKey: MonthKey): Promise<{ rows: TeamRow[
       role: u.role,
       hostDateKey: hosted ? dateKeyFromDbDate(hosted.date) : null,
       hostReviewId: hosted?.id ?? null,
-      projectTitle: hosted?.projectTitle ?? null,
+      projects: hosted?.projects ?? null,
       quota: computeQuota(reviews.length, statusesByUser.get(u.id) ?? []),
     };
   });

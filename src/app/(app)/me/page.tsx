@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { MonthNav } from "@/components/reviews/month-nav";
 import { QuotaTracker } from "@/components/reviews/quota-tracker";
+import { projectsLabel } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "My reviews" };
 
@@ -29,7 +30,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
     db.attendance.findMany({
       where: { userId: user.id, review: { monthKey } },
       orderBy: { review: { date: "asc" } },
-      include: { review: { select: { id: true, date: true, projectTitle: true, host: { select: { name: true } } } } },
+      include: { review: { select: { id: true, date: true, projects: true, host: { select: { name: true } } } } },
     }),
   ]);
 
@@ -44,7 +45,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
             <div className="px-4 py-3 text-[13px]">
               {hostSlot ? (
                 <Link href={`/reviews/${hostSlot.id}`} className="hover:underline">
-                  <p className="font-medium">{hostSlot.projectTitle}</p>
+                  <p className="font-medium">{projectsLabel(hostSlot.projects)}</p>
                   <p className="text-[12px] text-muted">{formatDateShort(hostSlot.dateKey)} · 11:00 WAT</p>
                 </Link>
               ) : (
@@ -73,7 +74,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
                     <Link href={`/reviews/${a.review.id}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-surface-2">
                       <span className="w-[84px] shrink-0 text-[12px] text-muted tabular-nums">{formatDateShort(dk)}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13px] font-medium">{a.review.projectTitle}</span>
+                        <span className="block truncate text-[13px] font-medium">{projectsLabel(a.review.projects)}</span>
                         <span className="block truncate text-[12px] text-muted">{a.review.host.name}</span>
                       </span>
                       {a.status === "ATTENDED" ? (

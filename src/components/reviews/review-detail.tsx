@@ -59,14 +59,24 @@ export function ReviewDetail({ data, viewer, window: w, members, now }: Props) {
           {mine?.status === "NO_SHOW" && <Badge tone="red">No-show</Badge>}
         </div>
         <div>
-          <h2 className="text-[17px] leading-snug font-semibold tracking-[-0.01em]">{review.projectTitle}</h2>
-          <p className="mt-1 text-[13px] text-muted">Hosted by {review.host.name}</p>
+          {review.projects.length === 1 ? (
+            <h2 className="text-[17px] leading-snug font-semibold tracking-[-0.01em]">{review.projects[0]}</h2>
+          ) : (
+            <>
+              <h2 className="text-[17px] leading-snug font-semibold tracking-[-0.01em]">{review.projects.length} projects</h2>
+              <ol className="mt-1.5 list-decimal space-y-0.5 pl-5 text-[14px] font-medium marker:text-faint">
+                {review.projects.map((p, i) => (
+                  <li key={i}>{p}</li>
+                ))}
+              </ol>
+            </>
+          )}
+          <p className="mt-1.5 text-[13px] text-muted">Hosted by {review.host.name}</p>
         </div>
         <p className="flex items-center gap-1.5 text-[13px] text-muted">
           <Clock className="size-3.5" />
           {formatDateLong(dateKey)} · {formatSessionWindow()}
         </p>
-        <p className="text-[13px] leading-relaxed whitespace-pre-line">{review.focus}</p>
 
         <div className="flex flex-wrap gap-2 pt-1">
           {meetingHref ? (
@@ -204,13 +214,13 @@ export function ReviewDetail({ data, viewer, window: w, members, now }: Props) {
           <div className="space-y-5">
             {isAdmin || w.open ? (
               !started || isAdmin ? (
-                <ReviewDetailsForm reviewId={review.id} projectTitle={review.projectTitle} focus={review.focus} pptUrl={review.pptUrl} />
+                <ReviewDetailsForm reviewId={review.id} projects={review.projects} pptUrl={review.pptUrl} />
               ) : null
             ) : !started ? (
               <div className="space-y-1.5">
                 <p className="text-[12px] font-medium text-muted">Presentation link</p>
                 <PptLinkForm reviewId={review.id} pptUrl={review.pptUrl} />
-                <p className="text-[12px] text-faint">Title and focus are locked for this month. The slides link stays editable until 11:00 WAT.</p>
+                <p className="text-[12px] text-faint">Projects are locked for this month. The slides link stays editable until 11:00 WAT.</p>
               </div>
             ) : null}
 

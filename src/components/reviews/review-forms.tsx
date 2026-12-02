@@ -2,33 +2,19 @@
 
 import { useState } from "react";
 import { ActionForm, SubmitButton } from "@/components/client/action-form";
-import { Field, Input, Select, Textarea } from "@/components/ui/field";
+import { Field, Input, Select } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { Markdown } from "@/components/reviews/markdown";
+import { ProjectsField } from "@/components/reviews/projects-field";
 import { saveMinutes, setReviewCap, updatePptLink, updateReviewDetails } from "@/lib/actions/reviews";
 import { adminAddAttendee } from "@/lib/actions/attendance";
 import { cn } from "@/lib/cn";
 
-export function ReviewDetailsForm({
-  reviewId,
-  projectTitle,
-  focus,
-  pptUrl,
-}: {
-  reviewId: string;
-  projectTitle: string;
-  focus: string;
-  pptUrl: string | null;
-}) {
+export function ReviewDetailsForm({ reviewId, projects, pptUrl }: { reviewId: string; projects: string[]; pptUrl: string | null }) {
   return (
     <ActionForm action={updateReviewDetails} className="space-y-3">
       <input type="hidden" name="reviewId" value={reviewId} />
-      <Field label="Project title" htmlFor="rd-title">
-        <Input id="rd-title" name="projectTitle" defaultValue={projectTitle} maxLength={140} required />
-      </Field>
-      <Field label="Review focus" htmlFor="rd-focus">
-        <Textarea id="rd-focus" name="focus" defaultValue={focus} rows={3} maxLength={500} required />
-      </Field>
+      <ProjectsField initial={projects} />
       <Field label="Presentation link" htmlFor="rd-ppt">
         <Input id="rd-ppt" name="pptUrl" type="url" defaultValue={pptUrl ?? ""} placeholder="https://" />
       </Field>

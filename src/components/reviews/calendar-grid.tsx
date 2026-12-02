@@ -4,6 +4,7 @@ import { ActionButton } from "@/components/client/action-button";
 import { Badge } from "@/components/ui/badge";
 import { joinReview } from "@/lib/actions/attendance";
 import { cn } from "@/lib/cn";
+import { projectsLabel } from "@/lib/projects";
 import type { CalendarReview } from "@/lib/queries";
 import { dayOfMonth, formatDateShort, todayDateKey, weekdayIndex, weekdaysInMonth, type DateKey, type MonthKey } from "@/lib/time";
 
@@ -140,7 +141,7 @@ function ReviewCell({ monthKey, review, viewer }: { monthKey: MonthKey; review: 
   return (
     <div className="flex flex-1 flex-col">
       <Link href={`/calendar?month=${monthKey}&review=${review.id}`} scroll={false} className="group -m-1 flex-1 rounded p-1 hover:bg-surface-2">
-        <p className="line-clamp-2 text-[13px] leading-snug font-medium group-hover:underline group-hover:underline-offset-2">{review.projectTitle}</p>
+        <p className="line-clamp-2 text-[13px] leading-snug font-medium group-hover:underline group-hover:underline-offset-2">{projectsLabel(review.projects)}</p>
         <p className="mt-0.5 flex items-center gap-1 truncate text-[12px] text-muted">
           {review.host.name}
           {review.pptUrl && <Presentation className="size-3 shrink-0 text-faint" aria-label="Slides shared" />}

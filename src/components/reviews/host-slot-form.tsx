@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { ActionForm, SubmitButton } from "@/components/client/action-form";
-import { Field, Input, Select, Textarea } from "@/components/ui/field";
+import { Field, Input, Select } from "@/components/ui/field";
+import { ProjectsField } from "@/components/reviews/projects-field";
 import { claimHostSlot } from "@/lib/actions/reviews";
 
 export function HostSlotForm({
@@ -33,12 +34,7 @@ export function HostSlotForm({
           </Select>
         </Field>
       )}
-      <Field label="Project title" htmlFor="projectTitle">
-        <Input id="projectTitle" name="projectTitle" maxLength={140} required placeholder="e.g. Payments retry service" />
-      </Field>
-      <Field label="Review focus" htmlFor="focus" hint="What feedback do you want? Max 500 characters.">
-        <Textarea id="focus" name="focus" rows={3} maxLength={500} required placeholder="Error-handling strategy and the queue design. Is the retry backoff reasonable?" />
-      </Field>
+      <ProjectsField />
       <Field label="Presentation link" htmlFor="pptUrl" hint="Optional. Google Slides, PowerPoint, Canva or PDF. You can add it later.">
         <Input id="pptUrl" name="pptUrl" type="url" inputMode="url" placeholder="https://" />
       </Field>

@@ -1,14 +1,14 @@
 import "server-only";
 import { createEvent } from "ics";
 import { SESSION_DURATION_MIN, sessionStart, type DateKey } from "@/lib/time";
+import { projectsLabel } from "@/lib/projects";
 import { appUrl } from "@/lib/url";
 
 export type InviteInput = {
   reviewId: string;
   dateKey: DateKey;
-  projectTitle: string;
+  projects: string[];
   hostName: string;
-  focus: string;
   pptUrl: string | null;
   meetingLink: string | null;
   updatedAt: Date;
@@ -22,7 +22,7 @@ export type InviteInput = {
 export function buildReviewIcs(input: InviteInput): string {
   const description = [
     `Host: ${input.hostName}`,
-    `Focus: ${input.focus}`,
+    ...(input.projects.length > 1 ? [`Projects:\n${input.projects.map((p, i) => `  ${i + 1}. ${p}`).join("\n")}`] : []),
     input.pptUrl ? `Presentation: ${input.pptUrl}` : "Presentation: not shared yet",
     input.meetingLink ? `Join: ${input.meetingLink}` : "Meeting link: to be shared by the admin",
     `Details: ${appUrl(`/reviews/${input.reviewId}`)}`,
@@ -32,7 +32,7 @@ export function buildReviewIcs(input: InviteInput): string {
     uid: `review-${input.reviewId}@peer-reviews`,
     method: "PUBLISH",
     sequence: Math.floor(input.updatedAt.getTime() / 1000) % 2_000_000_000,
-    title: `Peer review: ${input.projectTitle} (${input.hostName})`,
+    title: `Peer review: ${projectsLabel(input.projects)} (${input.hostName})`,
     description,
     location: input.meetingLink ?? "Online",
     url: input.meetingLink ?? appUrl(`/reviews/${input.reviewId}`),

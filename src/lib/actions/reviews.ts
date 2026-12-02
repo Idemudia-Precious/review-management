@@ -50,12 +50,11 @@ export async function claimHostSlot(_prev: ActionResult | null, formData: FormDa
     const user = await actor();
     const parsed = hostSlotSchema.safeParse({
       dateKey: str(formData, "dateKey"),
-      projectTitle: str(formData, "projectTitle"),
-      focus: str(formData, "focus"),
+      projects: formData.getAll("projects").filter((v): v is string => typeof v === "string"),
       pptUrl: str(formData, "pptUrl"),
     });
     if (!parsed.success) return fail(firstError(parsed.error));
-    const { dateKey, projectTitle, focus, pptUrl } = parsed.data;
+    const { dateKey, projects, pptUrl } = parsed.data;
 
     if (!isDateKey(dateKey) || !isWeekday(dateKey)) return fail("Reviews run Monday to Friday only.");
 
@@ -88,7 +87,7 @@ export async function claimHostSlot(_prev: ActionResult | null, formData: FormDa
       }
 
       await tx.review.create({
-        data: { date: dbDateFromDateKey(dateKey), monthKey, hostId, projectTitle, focus, pptUrl },
+        data: { date: dbDateFromDateKey(dateKey), monthKey, hostId, projects, pptUrl },
       });
     });
 
@@ -101,7 +100,7 @@ export async function claimHostSlot(_prev: ActionResult | null, formData: FormDa
   }
 }
 
-// ── Edit details (title / focus / slides) ─────────────────────────────────────
+// ── Edit details (projects / slides) ────────────────────────────────────────
 
 async function loadReviewForHostOrAdmin(reviewId: string, user: CurrentUser) {
   const review = await db.review.findUnique({ where: { id: reviewId } });
@@ -116,20 +115,19 @@ export async function updateReviewDetails(_prev: ActionResult | null, formData: 
     const user = await actor();
     const parsed = reviewDetailsSchema.safeParse({
       reviewId: str(formData, "reviewId"),
-      projectTitle: str(formData, "projectTitle"),
-      focus: str(formData, "focus"),
+      projects: formData.getAll("projects").filter((v): v is string => typeof v === "string"),
       pptUrl: str(formData, "pptUrl"),
     });
     if (!parsed.success) return fail(firstError(parsed.error));
-    const { reviewId, projectTitle, focus, pptUrl } = parsed.data;
+    const { reviewId, projects, pptUrl } = parsed.data;
     const { review, isAdmin } = await loadReviewForHostOrAdmin(reviewId, user);
 
     if (!isAdmin) {
       const window = await getMonthWindow(review.monthKey);
       if (!window.open) {
         // After the lock, hosts may still change the slides link before the session.
-        if (projectTitle !== review.projectTitle || focus !== review.focus) {
-          return fail("Title and focus are locked for this month. You can still update the slides link.");
+        if (projects.join("\n") !== review.projects.join("\n")) {
+          return fail("Projects are locked for this month. You can still update the slides link.");
         }
       }
       if (sessionStart(dateKeyFromDbDate(review.date)) <= new Date() && pptUrl !== review.pptUrl) {
@@ -137,7 +135,7 @@ export async function updateReviewDetails(_prev: ActionResult | null, formData: 
       }
     }
 
-    await db.review.update({ where: { id: reviewId }, data: { projectTitle, focus, pptUrl } });
+    await db.review.update({ where: { id: reviewId }, data: { projects, pptUrl } });
     refresh();
     return ok("Saved.");
   } catch (err) {

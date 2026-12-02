@@ -11,6 +11,7 @@ deployed on Vercel.
 | One review per weekday, one host slot per member per month | DB unique constraints `Review.date`, `Review(hostId, monthKey)` + checks in `claimHostSlot` |
 | Month locks at 23:59 WAT on the last day of the previous month | `src/lib/time.ts` (`lockInstant`), `src/lib/policy.ts`, checked in every member-facing server action and reflected in the UI |
 | Admin override | Admins bypass locks for every action; they can also re-open a locked month for N hours (`MonthOverride`) |
+| A host presents 1–5 projects in their session (no separate description) | `hostSlotSchema` in `src/lib/validation.ts`, stored as `Review.projects` |
 | Attendee cap (default 8, admin-editable, per-session override) | `addAttendee` in `src/lib/actions/attendance.ts`: interactive transaction with `SELECT … FOR UPDATE` on the review row |
 | 50% attendance (rounded up) | `src/lib/quota.ts`. No-shows don't count. Status: `Completed` (verified ≥ target), `On track` (booked ≥ target), `Below quota` |
 | Slides link editable until the session starts; minutes after it starts | `updatePptLink`, `updateReviewDetails`, `saveMinutes` |

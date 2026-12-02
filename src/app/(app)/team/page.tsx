@@ -7,6 +7,7 @@ import { formatDateShort, formatMonth } from "@/lib/time";
 import { PageHeader } from "@/components/ui/panel";
 import { MonthNav } from "@/components/reviews/month-nav";
 import { TeamTable, type TeamTableRow } from "@/components/client/team-table";
+import { projectsLabel } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "Team attendance" };
 
@@ -22,7 +23,7 @@ export default async function TeamPage({ searchParams }: PageProps<"/team">) {
     hostDateKey: r.hostDateKey,
     hostDateLabel: r.hostDateKey ? formatDateShort(r.hostDateKey) : null,
     hostReviewId: r.hostReviewId,
-    projectTitle: r.projectTitle,
+    projectTitle: r.projects ? projectsLabel(r.projects) : null,
     booked: r.quota.booked,
     verified: r.quota.verified,
     required: r.quota.required,

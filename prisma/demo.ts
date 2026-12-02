@@ -44,19 +44,19 @@ const MEMBERS = [
   "Gbenga Lawal", "Halima Musa", "Ifeanyi Eze", "Jumoke Salami", "Kelechi Obi", "Lola Akande",
 ];
 
-const PROJECTS: [string, string][] = [
-  ["Payments retry service", "Is the exponential backoff sane, and how do we avoid double charges on retry?"],
-  ["Onboarding flow redesign", "Feedback on the new 3-step flow and where people are likely to drop off."],
-  ["Search ranking v2", "Review the scoring weights and the offline evaluation setup."],
-  ["Data warehouse migration", "Cut-over plan, rollback strategy and how we validate parity."],
-  ["Mobile offline sync", "Conflict resolution rules when two devices edit the same record."],
-  ["Billing invoices API", "Endpoint naming, pagination and idempotency keys."],
-  ["Design tokens audit", "Which tokens to deprecate and how we migrate existing screens."],
-  ["Notification preferences", "Default settings and how we handle digest vs. instant emails."],
-  ["Fraud rules engine", "Rule authoring UX and how we test rules before they go live."],
-  ["Internal admin dashboard", "Permissions model and audit logging for support staff."],
-  ["Customer health score", "Which signals to include and how we avoid noisy alerts."],
-  ["CI pipeline speed-up", "Caching strategy and splitting the test suite across runners."],
+const PROJECTS = [
+  "Payments retry service",
+  "Onboarding flow redesign",
+  "Search ranking v2",
+  "Data warehouse migration",
+  "Mobile offline sync",
+  "Billing invoices API",
+  "Design tokens audit",
+  "Notification preferences",
+  "Fraud rules engine",
+  "Internal admin dashboard",
+  "Customer health score",
+  "CI pipeline speed-up",
 ];
 
 const MINUTES = `## Key takeaways
@@ -111,14 +111,15 @@ async function main() {
       if (existingForHost || existingForDay) continue;
 
       const started = sessionStart(dateKey) <= now;
-      const [title, focus] = PROJECTS[(i + m * 5) % PROJECTS.length];
+      // Every fourth host presents two projects.
+      const p = (i + m * 5) % PROJECTS.length;
+      const projects = i % 4 === 1 ? [PROJECTS[p], PROJECTS[(p + 6) % PROJECTS.length]] : [PROJECTS[p]];
       const review = await db.review.create({
         data: {
           date: dbDateFromDateKey(dateKey),
           monthKey,
           hostId: host.id,
-          projectTitle: title,
-          focus,
+          projects,
           pptUrl: i % 3 === 0 ? null : "https://docs.google.com/presentation/d/demo",
           minutes: started && dateKey < today && i % 2 === 0 ? MINUTES : null,
           minutesUpdatedAt: started && dateKey < today && i % 2 === 0 ? now : null,

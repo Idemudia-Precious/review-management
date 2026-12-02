@@ -27,6 +27,7 @@ import { QuotaTracker } from "@/components/reviews/quota-tracker";
 import { ReviewDetail } from "@/components/reviews/review-detail";
 import { HostSlotForm } from "@/components/reviews/host-slot-form";
 import { DrawerShell } from "@/components/client/drawer-shell";
+import { projectsLabel } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "Calendar" };
 
@@ -86,7 +87,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
             <div className="px-4 py-3 text-[13px]">
               {hostSlot ? (
                 <Link href={`${closeHref}&review=${hostSlot.id}`} scroll={false} className="block rounded-md hover:underline">
-                  <p className="font-medium">{hostSlot.projectTitle}</p>
+                  <p className="font-medium">{projectsLabel(hostSlot.projects)}</p>
                   <p className="text-[12px] text-muted">{formatDateLong(hostSlot.dateKey)}</p>
                 </Link>
               ) : window.open ? (
@@ -113,7 +114,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                   <li key={r.id}>
                     <Link href={`${closeHref}&review=${r.id}`} scroll={false} className="flex items-center gap-2 px-4 py-2 hover:bg-surface-2">
                       <span className="w-[72px] shrink-0 text-[12px] text-muted tabular-nums">{formatDateShort(r.dateKey)}</span>
-                      <span className="min-w-0 flex-1 truncate text-[12px]">{r.projectTitle}</span>
+                      <span className="min-w-0 flex-1 truncate text-[12px]">{projectsLabel(r.projects)}</span>
                       {r.myStatus === "ATTENDED" && <Badge tone="green">✓</Badge>}
                     </Link>
                   </li>
